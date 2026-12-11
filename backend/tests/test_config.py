@@ -44,3 +44,23 @@ def test_settings_reject_a_short_jwt_secret(monkeypatch):
 
     with pytest.raises(ValidationError):
         Settings(_env_file=None)
+
+
+@pytest.mark.parametrize(
+    "given",
+    [
+        "postgres://u:p@db.example.com/app?sslmode=require",
+        "postgresql://u:p@db.example.com/app?sslmode=require",
+    ],
+)
+def test_hosted_postgres_urls_use_the_installed_psycopg_driver(monkeypatch, given):
+    # Neon and Render hand out these schemes; SQLAlchemy would read them as psycopg2.
+    monkeypatch.setenv("DATABASE_URL", given)
+
+    assert Settings().database_url == "postgresql+psycopg://u:p@db.example.com/app?sslmode=require"
+
+
+def test_explicit_driver_and_sqlite_urls_are_left_alone(monkeypatch):
+    for url in ["postgresql+psycopg://u:p@h/app", "sqlite:///./dev.db"]:
+        monkeypatch.setenv("DATABASE_URL", url)
+        assert Settings().database_url == url
