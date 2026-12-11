@@ -54,3 +54,11 @@ def update_json(**overrides):
     body = event_json(**overrides)
     body.pop("seats_available")
     return body
+
+
+def book(client, headers, event_id, tickets):
+    return client.post(f"/api/events/{event_id}/book", json={"tickets": tickets}, headers=headers)
+
+
+def seats_left(client, headers, event_id):
+    return client.get(f"/api/events/{event_id}", headers=headers).json()["seats_available"]
