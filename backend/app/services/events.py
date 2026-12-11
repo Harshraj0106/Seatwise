@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.errors import Conflict, Invalid, NotFound
 from app.models import Event
-from app.repos import events
+from app.repos import bookings, events
 from app.schemas.event import EventIn, EventUpdate, SearchQuery
 
 
@@ -45,7 +45,10 @@ def update(db: Session, event_id: int, data: EventUpdate, now: datetime) -> Even
 
 
 def delete(db: Session, event_id: int, now: datetime) -> None:
+    # Soft delete (plan D1): the event is hidden, its confirmed bookings are cancelled in the
+    # same transaction, and every booking keeps pointing at the event for history.
     get(db, event_id).deleted_at = now
+    bookings.cancel_all_for_event(db, event_id, now)
     db.commit()
 
 

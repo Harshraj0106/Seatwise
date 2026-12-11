@@ -38,3 +38,13 @@ def mark_cancelled(db: Session, booking_id: int, now: datetime) -> int | None:
         .execution_options(synchronize_session="fetch")
     )
     return db.scalar(stmt)
+
+
+def cancel_all_for_event(db: Session, event_id: int, now: datetime) -> None:
+    stmt = (
+        update(Booking)
+        .where(Booking.event_id == event_id, Booking.status == BookingStatus.confirmed)
+        .values(status=BookingStatus.cancelled, cancelled_at=now)
+        .execution_options(synchronize_session="fetch")
+    )
+    db.execute(stmt)
