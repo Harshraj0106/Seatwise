@@ -3,7 +3,7 @@
 /* Seatwise tokens. Aubergine ink on a lavender haze; each category owns one colour. */
 @theme {
   --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
 
   --color-ink: #241430;
   --color-ink-soft: #6b6078;
