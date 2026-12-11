@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.errors import Conflict, Invalid, NotFound
 from app.models import Event
 from app.repos import events
-from app.schemas.event import EventIn
+from app.schemas.event import EventIn, EventUpdate
 
 
 @contextmanager
@@ -29,6 +29,18 @@ def create(db: Session, data: EventIn, now: datetime) -> Event:
         raise Invalid("starts_at", "Event must start in the future")
     with _unique_code(db, data.code):
         event = events.add(db, Event(**data.model_dump()))
+    return event
+
+
+def update(db: Session, event_id: int, data: EventUpdate, now: datetime) -> Event:
+    event = get(db, event_id)
+    # Only a new start time must be in the future, so a started event's typo can still be fixed.
+    if data.starts_at != event.starts_at and data.starts_at <= now:
+        raise Invalid("starts_at", "Event must start in the future")
+    with _unique_code(db, data.code):
+        for field, value in data.model_dump().items():
+            setattr(event, field, value)
+        db.flush()
     return event
 
 

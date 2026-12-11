@@ -18,13 +18,19 @@ UtcTime = Annotated[AwareDatetime, AfterValidator(lambda d: d.astimezone(UTC))]
 Seats = Annotated[StrictInt, Field(ge=0, le=100_000)]
 
 
-class EventIn(StrictIn):
+class EventUpdate(StrictIn):
+    """Every editable field. Seats are left out on purpose: a form holding a stale count
+    would overwrite seats that bookings took since it was loaded."""
+
     code: Code
     name: Text
     venue: Text
     category: Category
     starts_at: UtcTime
     price: Amount
+
+
+class EventIn(EventUpdate):
     seats_available: Seats
 
 

@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from app.deps import AdminUser, CurrentUser, Db, Now
-from app.schemas.event import EventIn, EventOut
+from app.schemas.event import EventIn, EventOut, EventUpdate
 from app.services import events
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -20,3 +20,8 @@ def upcoming(db: Db, now: Now, _: CurrentUser):
 @router.get("/{event_id}", response_model=EventOut)
 def get(event_id: int, db: Db, _: CurrentUser):
     return events.get(db, event_id)
+
+
+@router.put("/{event_id}", response_model=EventOut)
+def update(event_id: int, body: EventUpdate, db: Db, now: Now, _: AdminUser):
+    return events.update(db, event_id, body, now)
