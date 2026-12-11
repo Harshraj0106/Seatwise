@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.deps import AdminUser, CurrentUser, Db, Now
-from app.schemas.event import EventIn, EventOut, EventUpdate, SearchQuery
+from app.schemas.event import EventIn, EventOut, EventUpdate, SearchQuery, SeatsIn
 from app.services import events
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -38,3 +38,8 @@ def update(event_id: int, body: EventUpdate, db: Db, now: Now, _: AdminUser):
 @router.delete("/{event_id}", status_code=204)
 def delete(event_id: int, db: Db, now: Now, _: AdminUser):
     events.delete(db, event_id, now)
+
+
+@router.post("/{event_id}/add-seats", response_model=EventOut)
+def add_seats(event_id: int, body: SeatsIn, db: Db, now: Now, _: AdminUser):
+    return events.add_seats(db, event_id, body.seats, now)

@@ -66,3 +66,11 @@ def search(db: Session, f: SearchQuery, now: datetime) -> list[Event]:
     if f.date_from and f.date_to and f.date_from > f.date_to:
         raise Invalid("date_to", "date_to must not be before date_from")
     return events.search(db, now, f)
+
+
+def add_seats(db: Session, event_id: int, seats: int, now: datetime) -> Event:
+    if not events.add_seats(db, event_id, seats, now):
+        get(db, event_id)  # 404 if it doesn't exist; otherwise it has started
+        raise Conflict("This event has already started", "EVENT_STARTED")
+    db.commit()
+    return get(db, event_id)

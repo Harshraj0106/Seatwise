@@ -72,3 +72,14 @@ def take_seats(db: Session, event_id: int, tickets: int, now: datetime) -> Decim
         .execution_options(synchronize_session="fetch")
     )
     return db.scalar(stmt)
+
+
+def add_seats(db: Session, event_id: int, seats: int, now: datetime) -> bool:
+    # An in-place increment, so it can't overwrite seats a concurrent booking just took.
+    stmt = (
+        update(Event)
+        .where(Event.id == event_id, Event.deleted_at.is_(None), Event.starts_at > now)
+        .values(seats_available=Event.seats_available + seats)
+        .execution_options(synchronize_session="fetch")
+    )
+    return db.execute(stmt).rowcount == 1

@@ -5,7 +5,7 @@ from typing import Annotated
 from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, StringConstraints
 
 from app.models import Category
-from app.schemas.common import Price, StrictIn
+from app.schemas.common import Count, Price, StrictIn
 
 # Uppercased so "nh7-pune" and "NH7-PUNE" are the same code for the unique index.
 # The pattern allows lowercase because pydantic checks it before applying to_upper.
@@ -32,6 +32,10 @@ class EventUpdate(StrictIn):
 
 class EventIn(EventUpdate):
     seats_available: Seats
+
+
+class SeatsIn(StrictIn):
+    seats: Count
 
 
 class EventOut(BaseModel):
