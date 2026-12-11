@@ -8,7 +8,9 @@ from app.errors import Conflict, Unauthorized
 from app.models import Role, User
 from app.repos import users
 from app.schemas.auth import AuthOut, LoginIn, RegisterIn, UserOut
-from app.security import check_password, dummy_hash, hash_password, make_token
+from app.security import check_password, dummy_hash, hash_password, make_token, read_token
+
+CHALLENGE = {"WWW-Authenticate": "Bearer"}
 
 
 def register(db: Session, data: RegisterIn, settings: Settings) -> User:
@@ -33,6 +35,15 @@ def login(db: Session, data: LoginIn, settings: Settings) -> User:
     hashed = user.password_hash if user else dummy_hash(settings.bcrypt_rounds)
     if not check_password(data.password, hashed) or user is None:
         raise Unauthorized("Invalid email or password", "INVALID_CREDENTIALS")
+    return user
+
+
+def user_for_token(db: Session, token: str, settings: Settings) -> User:
+    # Re-load the user each time so a deleted or demoted account loses access immediately.
+    user_id = read_token(token, settings.jwt_secret)
+    user = users.by_id(db, user_id) if user_id is not None else None
+    if user is None:
+        raise Unauthorized("Invalid or expired token", "INVALID_TOKEN", CHALLENGE)
     return user
 
 
