@@ -1,0 +1,11 @@
+# Optional local Postgres. SQLite is enough to run the app and most tests;
+# this is needed for the concurrency test (pytest -m postgres).
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tickets
+      POSTGRES_PASSWORD: tickets
+      POSTGRES_DB: tickets
+    ports:
+      - "5432:5432"
