@@ -2,7 +2,7 @@
 
 A full-stack event ticket booking system, built test-first for the Incubyte TDD kata.
 
-**Live demo: [seatwise-three.vercel.app](https://seatwise-three.vercel.app)**. Register an account to browse and book. The API runs at [seatwise-api-hazel.vercel.app](https://seatwise-api-hazel.vercel.app/api/health), with demo data in a Supabase PostgreSQL database.
+**Live demo: [seatwise-three.vercel.app](https://seatwise-three.vercel.app)**. Register an account to browse and book. Demo data lives in a Supabase PostgreSQL database.
 
 People browse upcoming concerts, conferences, matches and plays, filter them, book tickets and cancel bookings. Admins create, edit and delete events and add seats. The backend is a FastAPI service with a layered design and a test for every business rule. The frontend is a React single-page app designed around one idea: every event is a printed ticket.
 
