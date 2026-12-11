@@ -1,4 +1,9 @@
+from datetime import UTC, datetime, timedelta
+
 from sqlalchemy import text
+
+# The fake clock's starting point (see FakeClock in conftest).
+NOW = datetime(2030, 6, 1, 10, 0, tzinfo=UTC)
 
 ASHA = {"email": "asha@example.com", "name": "Asha Rao", "password": "s3cret-pass"}
 
@@ -37,3 +42,8 @@ def create_event(client, headers, **overrides):
     res = client.post("/api/events", json=event_json(**overrides), headers=headers)
     assert res.status_code == 201, res.text
     return res.json()
+
+
+def at(**delta):
+    """ISO start time relative to the fake clock, e.g. at(days=2)."""
+    return (NOW + timedelta(**delta)).isoformat()

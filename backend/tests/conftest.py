@@ -1,4 +1,4 @@
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -6,10 +6,9 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.db import Base, make_engine
 from app.main import create_app
-from tests.helpers import bearer, register, set_role
+from tests.helpers import NOW, bearer, register, set_role
 
 SECRET = "test-secret-that-is-at-least-32-bytes-long"
-NOW = datetime(2030, 6, 1, 10, 0, tzinfo=UTC)
 
 
 class FakeClock:
