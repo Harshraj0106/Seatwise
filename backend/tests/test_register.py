@@ -38,3 +38,15 @@ def test_register_lowercases_the_email(client):
     res = register(client, email="Asha@Example.COM")
 
     assert res.json()["user"]["email"] == "asha@example.com"
+
+
+def test_register_rejects_an_email_that_is_taken_in_any_case(client):
+    register(client)
+
+    res = register(client, email="ASHA@example.com")
+
+    assert res.status_code == 409
+    assert res.json() == {
+        "detail": "An account with this email already exists",
+        "code": "EMAIL_TAKEN",
+    }
