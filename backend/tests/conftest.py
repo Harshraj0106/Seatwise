@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.db import Base, make_engine
 from app.main import create_app
-
+from tests.helpers import bearer, register, set_role
 
 SECRET = "test-secret-that-is-at-least-32-bytes-long"
 
@@ -45,3 +45,17 @@ def app(settings, engine):
 def client(app):
     with TestClient(app) as c:
         yield c
+
+
+@pytest.fixture
+def user(client):
+    """Auth headers for a regular user (Asha)."""
+    return bearer(register(client).json()["access_token"])
+
+
+@pytest.fixture
+def admin(client, engine):
+    """Auth headers for an admin. The token is issued before promotion; role is read per request."""
+    token = register(client, email="admin@example.com", name="Admin").json()["access_token"]
+    set_role(engine, "admin@example.com", "admin")
+    return bearer(token)
