@@ -1,6 +1,7 @@
+from datetime import UTC
 from decimal import Decimal
 
-from sqlalchemy import Integer, create_engine
+from sqlalchemy import DateTime, Integer, create_engine
 from sqlalchemy.types import TypeDecorator
 
 CENT = Decimal("0.01")
@@ -33,3 +34,27 @@ class Money(TypeDecorator):
 
     def process_result_value(self, value, dialect):
         return None if value is None else Decimal(value).scaleb(-2)
+
+
+class UTCDateTime(TypeDecorator):
+    """Timezone-aware datetimes, always stored and returned in UTC.
+
+    SQLite keeps datetimes as offset-less text, so values are normalised to UTC before
+    writing (making text comparison correct) and tagged as UTC again on the way out.
+    """
+
+    impl = DateTime(timezone=True)
+    cache_ok = True
+
+    def process_bind_param(self, value, dialect):
+        if value is None:
+            return None
+        if value.tzinfo is None:
+            raise ValueError("naive datetime: a timezone is required")
+        value = value.astimezone(UTC)
+        return value.replace(tzinfo=None) if dialect.name == "sqlite" else value
+
+    def process_result_value(self, value, dialect):
+        if value is None:
+            return None
+        return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
