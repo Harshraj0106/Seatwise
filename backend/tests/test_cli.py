@@ -1,6 +1,11 @@
+from datetime import UTC, datetime
+
 import pytest
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app import cli
+from app.models import Category, Event
 from tests.helpers import ASHA, bearer, login, register
 
 
@@ -52,3 +57,25 @@ def test_create_admin_applies_the_register_rules(client, monkeypatch, capsys):
     assert code == 1
     assert "password" in capsys.readouterr().err
     assert login(client, "boss@example.com", "short").status_code == 401
+
+
+def test_seed_adds_upcoming_demo_events_in_every_category(engine, capsys):
+    code = cli.main(["seed"])
+
+    assert code == 0
+    assert f"Seeded {len(cli.DEMO_EVENTS)} events" in capsys.readouterr().out
+    # The CLI runs on the real clock, so check the rows directly rather than via the fake-clock app.
+    with Session(engine) as db:
+        events = db.scalars(select(Event)).all()
+    assert len(events) == len(cli.DEMO_EVENTS)
+    assert all(e.starts_at > datetime.now(UTC) for e in events)
+    assert {e.category for e in events} == set(Category)
+
+
+def test_seed_is_safe_to_run_twice(client, capsys):
+    cli.main(["seed"])
+    capsys.readouterr()
+
+    cli.main(["seed"])
+
+    assert "Seeded 0 events" in capsys.readouterr().out
