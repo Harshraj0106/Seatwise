@@ -62,3 +62,48 @@ def test_missing_ticket_count_is_rejected(client, user, ev):
 
     assert res.status_code == 422
     assert seats_left(client, user, ev["id"]) == 10
+
+
+def test_more_tickets_than_seats_is_a_409_and_changes_nothing(client, user, ev, engine):
+    res = book(client, user, ev["id"], 11)
+
+    assert res.status_code == 409
+    assert res.json() == {"detail": "Only 10 seats left", "code": "NOT_ENOUGH_SEATS"}
+    assert seats_left(client, user, ev["id"]) == 10
+    assert booking_count(engine) == 0
+
+
+def test_the_last_seats_can_be_booked_and_then_it_is_sold_out(client, user, ev):
+    assert book(client, user, ev["id"], 10).status_code == 201
+    assert seats_left(client, user, ev["id"]) == 0
+
+    res = book(client, user, ev["id"], 1)
+
+    assert res.status_code == 409
+    assert res.json() == {"detail": "This event is sold out", "code": "NOT_ENOUGH_SEATS"}
+
+
+# The fixture event starts 10 days 4h30m after the fake "now": test exactly then, and later.
+@pytest.mark.parametrize("delta", [{"days": 10, "hours": 4, "minutes": 30}, {"days": 11}])
+def test_an_event_that_has_started_cannot_be_booked(client, user, ev, clock, engine, delta):
+    clock.advance(**delta)
+
+    res = book(client, user, ev["id"], 1)
+
+    assert res.status_code == 409
+    assert res.json() == {"detail": "This event has already started", "code": "EVENT_STARTED"}
+    with engine.connect() as c:
+        assert c.execute(text("select seats_available from events")).scalar_one() == 10
+    assert booking_count(engine) == 0
+
+
+def test_booking_an_unknown_event_is_404(client, user):
+    assert book(client, user, 999, 1).json()["code"] == "EVENT_NOT_FOUND"
+
+
+def test_booking_a_deleted_event_is_404(client, user, admin, ev):
+    client.delete(f"/api/events/{ev['id']}", headers=admin)
+
+    res = book(client, user, ev["id"], 1)
+
+    assert res.status_code == 404
