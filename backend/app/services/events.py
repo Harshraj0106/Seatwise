@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from datetime import datetime
 
 from sqlalchemy.exc import IntegrityError
@@ -9,9 +10,14 @@ from app.repos import events
 from app.schemas.event import EventIn
 
 
-def _commit(db: Session, code: str) -> None:
-    # The unique index decides; a pre-check would still lose a race between two admins.
+@contextmanager
+def _unique_code(db: Session, code: str):
+    """Write and commit; a clash on the unique code index becomes a 409.
+
+    The index decides rather than a pre-check, which two admins could both pass at once.
+    """
     try:
+        yield
         db.commit()
     except IntegrityError:
         db.rollback()
@@ -21,10 +27,6 @@ def _commit(db: Session, code: str) -> None:
 def create(db: Session, data: EventIn, now: datetime) -> Event:
     if data.starts_at <= now:
         raise Invalid("starts_at", "Event must start in the future")
-    try:
+    with _unique_code(db, data.code):
         event = events.add(db, Event(**data.model_dump()))
-    except IntegrityError:
-        db.rollback()
-        raise Conflict(f"Event code '{data.code}' is already in use", "EVENT_CODE_TAKEN") from None
-    _commit(db, data.code)
     return event
