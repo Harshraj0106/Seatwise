@@ -13,12 +13,13 @@ from app.security import check_password, dummy_hash, hash_password, make_token, 
 CHALLENGE = {"WWW-Authenticate": "Bearer"}
 
 
-def register(db: Session, data: RegisterIn, settings: Settings) -> User:
+def register(db: Session, data: RegisterIn, settings: Settings, role: Role = Role.user) -> User:
+    # Only the CLI passes role=admin; the HTTP route never does.
     user = User(
         email=data.email.lower(),
         name=data.name,
         password_hash=hash_password(data.password, settings.bcrypt_rounds),
-        role=Role.user,
+        role=role,
     )
     # The unique index is the single source of truth: checking first would still race.
     try:
@@ -28,6 +29,16 @@ def register(db: Session, data: RegisterIn, settings: Settings) -> User:
         db.rollback()
         raise Conflict("An account with this email already exists", "EMAIL_TAKEN") from None
     return user
+
+
+def promote(db: Session, email: str) -> bool:
+    """Make an existing account an admin. False if there is no such account."""
+    user = users.by_email(db, email.lower())
+    if user is None:
+        return False
+    user.role = Role.admin
+    db.commit()
+    return True
 
 
 def login(db: Session, data: LoginIn, settings: Settings) -> User:
