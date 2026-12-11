@@ -1,20 +1,31 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from decimal import Decimal
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, StrictInt, StringConstraints
 
 from app.models import Category
 from app.schemas.common import Price, StrictIn
 
+# Uppercased so "nh7-pune" and "NH7-PUNE" are the same code for the unique index.
+# The pattern allows lowercase because pydantic checks it before applying to_upper.
+Code = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True, pattern=r"^[A-Za-z0-9-]{3,20}$")]
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+Amount = Annotated[Decimal, Field(ge=0, le=1_000_000, decimal_places=2)]
+# AwareDatetime rejects inputs without an offset instead of guessing a timezone.
+UtcTime = Annotated[AwareDatetime, AfterValidator(lambda d: d.astimezone(UTC))]
+# StrictInt: "10", 1.5 and true are not seat counts.
+Seats = Annotated[StrictInt, Field(ge=0, le=100_000)]
+
 
 class EventIn(StrictIn):
-    code: str
-    name: str
-    venue: str
+    code: Code
+    name: Text
+    venue: Text
     category: Category
-    starts_at: datetime
-    price: Decimal
-    seats_available: int
+    starts_at: UtcTime
+    price: Amount
+    seats_available: Seats
 
 
 class EventOut(BaseModel):

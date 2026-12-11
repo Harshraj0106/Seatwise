@@ -28,12 +28,29 @@ class Forbidden(AppError):
     status = 403
 
 
+class NotFound(AppError):
+    status = 404
+
+
 class Conflict(AppError):
     status = 409
 
 
-def error(status: int, detail: str, code: str, headers=None) -> JSONResponse:
-    return JSONResponse({"detail": detail, "code": code}, status, headers=headers)
+class Invalid(AppError):
+    """A rule that needs app state (like "now"), reported exactly like a schema error."""
+
+    status = 422
+
+    def __init__(self, field: str, message: str):
+        super().__init__("Validation failed", "VALIDATION_ERROR")
+        self.errors = [{"field": field, "message": message}]
+
+
+def error(status: int, detail: str, code: str, headers=None, errors=None) -> JSONResponse:
+    body = {"detail": detail, "code": code}
+    if errors:
+        body["errors"] = errors
+    return JSONResponse(body, status, headers=headers)
 
 
 def _field(loc: tuple) -> str:
@@ -44,7 +61,7 @@ def _field(loc: tuple) -> str:
 def register_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def on_app_error(_: Request, exc: AppError):
-        return error(exc.status, exc.detail, exc.code, exc.headers)
+        return error(exc.status, exc.detail, exc.code, exc.headers, getattr(exc, "errors", None))
 
     @app.exception_handler(RequestValidationError)
     async def on_invalid(_: Request, exc: RequestValidationError):
@@ -53,8 +70,7 @@ def register_handlers(app: FastAPI) -> None:
             {"field": _field(e["loc"]), "message": e["msg"].removeprefix("Value error, ")}
             for e in exc.errors()
         ]
-        body = {"detail": "Validation failed", "code": "VALIDATION_ERROR", "errors": errors}
-        return JSONResponse(body, 422)
+        return error(422, "Validation failed", "VALIDATION_ERROR", errors=errors)
 
     @app.exception_handler(HTTPException)
     async def on_http(_: Request, exc: HTTPException):
