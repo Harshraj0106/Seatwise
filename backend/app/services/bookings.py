@@ -49,3 +49,7 @@ def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) ->
     db.commit()
     db.refresh(booking)
     return to_out(booking, now)
+
+
+def mine(db: Session, user: User, now: datetime) -> list[BookingOut]:
+    return [to_out(b, now) for b in bookings.for_user(db, user.id)]
