@@ -24,6 +24,10 @@ class Unauthorized(AppError):
     status = 401
 
 
+class Forbidden(AppError):
+    status = 403
+
+
 class Conflict(AppError):
     status = 409
 

@@ -6,8 +6,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.errors import Unauthorized
-from app.models import User
+from app.errors import Forbidden, Unauthorized
+from app.models import Role, User
 from app.services import auth
 
 
@@ -36,3 +36,13 @@ def current_user(
 
 
 CurrentUser = Annotated[User, Depends(current_user)]
+
+
+def admin_user(user: CurrentUser) -> User:
+    # The UI hides admin controls, but this check is the real guard.
+    if user.role != Role.admin:
+        raise Forbidden("Admin access required", "FORBIDDEN")
+    return user
+
+
+AdminUser = Annotated[User, Depends(admin_user)]
