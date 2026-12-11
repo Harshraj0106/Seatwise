@@ -3,6 +3,7 @@
 from http import HTTPStatus
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
@@ -27,10 +28,25 @@ def error(status: int, detail: str, code: str, headers=None) -> JSONResponse:
     return JSONResponse({"detail": detail, "code": code}, status, headers=headers)
 
 
+def _field(loc: tuple) -> str:
+    # ("body", "tickets") -> "tickets", ("query", "min_price") -> "min_price", ("body",) -> "body"
+    return ".".join(str(p) for p in loc[1:]) or str(loc[0])
+
+
 def register_handlers(app: FastAPI) -> None:
     @app.exception_handler(AppError)
     async def on_app_error(_: Request, exc: AppError):
         return error(exc.status, exc.detail, exc.code, exc.headers)
+
+    @app.exception_handler(RequestValidationError)
+    async def on_invalid(_: Request, exc: RequestValidationError):
+        # Field-level errors let the frontend show messages next to the right input.
+        errors = [
+            {"field": _field(e["loc"]), "message": e["msg"].removeprefix("Value error, ")}
+            for e in exc.errors()
+        ]
+        body = {"detail": "Validation failed", "code": "VALIDATION_ERROR", "errors": errors}
+        return JSONResponse(body, 422)
 
     @app.exception_handler(HTTPException)
     async def on_http(_: Request, exc: HTTPException):
