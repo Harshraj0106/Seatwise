@@ -1,7 +1,8 @@
 import { Link, type RouteObject } from "react-router";
 
-import { RequireAuth } from "./auth/guards";
+import { RequireAdmin, RequireAuth } from "./auth/guards";
 import { AppShell } from "./components/AppShell";
+import { AdminPage } from "./pages/AdminPage";
 import { EventsPage } from "./pages/EventsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyBookingsPage } from "./pages/MyBookingsPage";
@@ -19,6 +20,14 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <EventsPage /> },
       { path: "bookings", element: <MyBookingsPage /> },
+      {
+        path: "admin",
+        element: (
+          <RequireAdmin>
+            <AdminPage />
+          </RequireAdmin>
+        ),
+      },
     ],
   },
   {
