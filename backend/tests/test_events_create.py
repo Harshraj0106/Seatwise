@@ -6,7 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models import Category, Event
-from tests.helpers import event_json
+from tests.helpers import create_event, event_json
 
 
 def test_admin_creates_an_event(client, admin):
@@ -103,3 +103,15 @@ def test_free_events_and_zero_seats_are_allowed(client, admin):
 
     assert res.status_code == 201
     assert res.json()["price"] == "0.00"
+
+
+def test_duplicate_code_is_a_409_with_a_readable_message(client, admin):
+    create_event(client, admin)
+
+    res = client.post("/api/events", json=event_json(code="nh7-pune-30", name="Other"), headers=admin)
+
+    assert res.status_code == 409
+    assert res.json() == {
+        "detail": "Event code 'NH7-PUNE-30' is already in use",
+        "code": "EVENT_CODE_TAKEN",
+    }
