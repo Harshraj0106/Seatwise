@@ -47,3 +47,10 @@ def create_event(client, headers, **overrides):
 def at(**delta):
     """ISO start time relative to the fake clock, e.g. at(days=2)."""
     return (NOW + timedelta(**delta)).isoformat()
+
+
+def update_json(**overrides):
+    # PUT replaces every editable field; seats change only through add-seats and bookings.
+    body = event_json(**overrides)
+    body.pop("seats_available")
+    return body
