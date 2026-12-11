@@ -8,7 +8,7 @@ from sqlalchemy.orm import sessionmaker
 from app.config import Settings
 from app.db import make_engine
 from app.errors import register_handlers
-from app.routers import auth, events
+from app.routers import auth, bookings, events
 
 
 def _utcnow() -> datetime:
@@ -42,6 +42,7 @@ def create_app(
     register_handlers(app)
     app.include_router(auth.router)
     app.include_router(events.router)
+    app.include_router(bookings.router)
 
     @app.get("/api/health")
     def health():

@@ -1,6 +1,7 @@
 from datetime import datetime
+from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models import Event
@@ -48,3 +49,26 @@ def search(db: Session, now: datetime, f: SearchQuery) -> list[Event]:
 
 def upcoming(db: Session, now: datetime) -> list[Event]:
     return search(db, now, SearchQuery())
+
+
+def take_seats(db: Session, event_id: int, tickets: int, now: datetime) -> Decimal | None:
+    """Atomically take seats from a live, not-yet-started event; returns its price, or None.
+
+    Check and decrement are one conditional UPDATE, so there is no gap between reading the
+    seat count and writing it. On Postgres a concurrent booking for the same event waits on
+    the row lock, then re-checks seats_available >= tickets against the committed value,
+    so two requests can never both take the last seats.
+    """
+    stmt = (
+        update(Event)
+        .where(
+            Event.id == event_id,
+            Event.deleted_at.is_(None),
+            Event.starts_at > now,
+            Event.seats_available >= tickets,
+        )
+        .values(seats_available=Event.seats_available - tickets)
+        .returning(Event.price)
+        .execution_options(synchronize_session="fetch")
+    )
+    return db.scalar(stmt)
