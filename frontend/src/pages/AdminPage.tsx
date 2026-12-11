@@ -64,7 +64,9 @@ export function AdminPage() {
                   </td>
                   <td className="px-4 py-3 whitespace-nowrap">{when(ev.starts_at).full}</td>
                   <td className="nums px-4 py-3 text-right">{formatPrice(ev.price)}</td>
-                  <td className="nums px-4 py-3 text-right">{ev.seats_available}</td>
+                  <td className={`nums px-4 py-3 text-right ${ev.seats_available === 0 ? "font-semibold text-danger" : ""}`}>
+                    {ev.seats_available === 0 ? "Sold out" : ev.seats_available.toLocaleString("en-IN")}
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
                       <Link

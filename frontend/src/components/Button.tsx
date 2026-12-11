@@ -1,9 +1,10 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Variant = "primary" | "quiet" | "danger";
+type Variant = "primary" | "light" | "quiet" | "danger";
 
 const styles: Record<Variant, string> = {
   primary: "bg-ink text-white hover:bg-ink/90",
+  light: "bg-paper text-ink hover:bg-paper/90", // on a coloured surface, like the featured stub
   quiet: "bg-transparent text-ink ring-1 ring-line hover:bg-haze",
   danger: "bg-danger text-white hover:bg-danger/90",
 };

@@ -71,7 +71,8 @@ export function TicketCard({ event, featured = false, onBook }: { event: Event; 
           onClick={() => onBook(event)}
           disabled={!!blocker}
           aria-describedby={reasonId}
-          className={`min-w-24 ${featured ? "bg-paper text-ink hover:bg-paper/90" : ""}`}
+          variant={featured ? "light" : "primary"}
+          className="min-w-24"
         >
           Book
         </Button>

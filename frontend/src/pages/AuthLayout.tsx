@@ -9,7 +9,7 @@ export function AuthLayout({ title, children, footer }: { title: string; childre
     <main className="flex min-h-dvh items-center justify-center px-4 py-10">
       <div className="flex w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-paper shadow-[0_1px_0_var(--color-line)] md:flex-row-reverse">
         <div className="flex items-end justify-between gap-4 bg-ink px-6 py-6 text-white md:w-60 md:flex-col md:items-start md:py-10">
-          <p className="font-display text-5xl leading-none font-extrabold md:text-6xl">Seatwise</p>
+          <p className="font-display text-5xl leading-none font-extrabold">Seatwise</p>
           <p className="max-w-40 text-sm text-white/75 md:mt-auto">Concerts, talks, matches and plays across India.</p>
         </div>
         <span aria-hidden className="perf at-md" />
