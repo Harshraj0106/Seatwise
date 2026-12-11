@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,7 +10,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173"
 
     # No default on purpose: the app must refuse to start without a real secret.
-    jwt_secret: str
+    # 32 chars is the 256-bit floor RFC 7518 sets for HS256 keys.
+    jwt_secret: str = Field(min_length=32)
     jwt_ttl_minutes: int = 60
     bcrypt_rounds: int = 12
 
