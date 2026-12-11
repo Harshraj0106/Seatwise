@@ -1,16 +1,25 @@
 from datetime import UTC
 from decimal import Decimal
 
-from sqlalchemy import DateTime, Integer, create_engine
+from sqlalchemy import DateTime, Integer, create_engine, event
 from sqlalchemy.types import TypeDecorator
 
 CENT = Decimal("0.01")
 
 
 def make_engine(url: str):
+    if not url.startswith("sqlite"):
+        return create_engine(url)
+
     # FastAPI runs sync endpoints in a threadpool, so a SQLite connection may hop threads.
-    args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    return create_engine(url, connect_args=args)
+    engine = create_engine(url, connect_args={"check_same_thread": False})
+
+    @event.listens_for(engine, "connect")
+    def _fk_on(conn, _):
+        # SQLite ignores foreign keys unless each connection opts in.
+        conn.execute("PRAGMA foreign_keys=ON")
+
+    return engine
 
 
 class Money(TypeDecorator):
