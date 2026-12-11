@@ -1,8 +1,10 @@
 from datetime import UTC, datetime
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import Settings
+from app.errors import Conflict
 from app.models import Role, User
 from app.repos import users
 from app.schemas.auth import AuthOut, RegisterIn, UserOut
@@ -16,8 +18,13 @@ def register(db: Session, data: RegisterIn, settings: Settings) -> User:
         password_hash=hash_password(data.password, settings.bcrypt_rounds),
         role=Role.user,
     )
-    users.add(db, user)
-    db.commit()
+    # The unique index is the single source of truth: checking first would still race.
+    try:
+        users.add(db, user)
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise Conflict("An account with this email already exists", "EMAIL_TAKEN") from None
     return user
 
 
