@@ -1,4 +1,5 @@
 import bcrypt
+import pytest
 import jwt
 from sqlalchemy import text
 
@@ -50,3 +51,33 @@ def test_register_rejects_an_email_that_is_taken_in_any_case(client):
         "detail": "An account with this email already exists",
         "code": "EMAIL_TAKEN",
     }
+
+
+@pytest.mark.parametrize(
+    "overrides, field",
+    [
+        ({"email": "not-an-email"}, "email"),
+        ({"password": "short"}, "password"),
+        ({"password": "₹" * 25}, "password"),  # 25 chars but 75 bytes: past bcrypt's 72-byte limit
+        ({"name": "   "}, "name"),
+        ({"email": None}, "email"),
+    ],
+)
+def test_register_rejects_invalid_input_with_field_errors(client, overrides, field):
+    res = register(client, **overrides)
+
+    assert res.status_code == 422
+    body = res.json()
+    assert body["detail"] == "Validation failed"
+    assert body["code"] == "VALIDATION_ERROR"
+    assert [e["field"] for e in body["errors"]] == [field]
+    assert body["errors"][0]["message"]
+
+
+def test_register_cannot_create_an_admin(client, engine):
+    res = register(client, role="admin")
+
+    assert res.status_code == 422
+    assert res.json()["errors"][0]["field"] == "role"
+    with engine.connect() as c:
+        assert c.execute(text("select count(*) from users")).scalar_one() == 0
