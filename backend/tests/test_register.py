@@ -4,12 +4,7 @@ import jwt
 from sqlalchemy import text
 
 from tests.conftest import SECRET
-
-ASHA = {"email": "asha@example.com", "name": "Asha Rao", "password": "s3cret-pass"}
-
-
-def register(client, **overrides):
-    return client.post("/api/auth/register", json={**ASHA, **overrides})
+from tests.helpers import ASHA, register
 
 
 def test_register_creates_a_regular_user_and_logs_them_in(client):
