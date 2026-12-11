@@ -1,7 +1,9 @@
-from sqlalchemy import select
+from datetime import datetime
+
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.models import Booking
+from app.models import Booking, BookingStatus
 
 
 def add(db: Session, booking: Booking) -> Booking:
@@ -17,3 +19,22 @@ def for_user(db: Session, user_id: int) -> list[Booking]:
         .order_by(Booking.booked_at.desc(), Booking.id.desc())
     )
     return list(db.scalars(query))
+
+
+def get(db: Session, booking_id: int) -> Booking | None:
+    return db.get(Booking, booking_id)
+
+
+def mark_cancelled(db: Session, booking_id: int, now: datetime) -> int | None:
+    """Flip a confirmed booking to cancelled; returns its tickets, or None if it wasn't confirmed.
+
+    Conditional on status so two parallel cancels can't both succeed and return seats twice.
+    """
+    stmt = (
+        update(Booking)
+        .where(Booking.id == booking_id, Booking.status == BookingStatus.confirmed)
+        .values(status=BookingStatus.cancelled, cancelled_at=now)
+        .returning(Booking.tickets)
+        .execution_options(synchronize_session="fetch")
+    )
+    return db.scalar(stmt)

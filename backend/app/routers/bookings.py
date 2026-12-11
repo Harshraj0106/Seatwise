@@ -15,3 +15,8 @@ def book(event_id: int, body: BookIn, db: Db, now: Now, user: CurrentUser):
 @router.get("/bookings/me", response_model=list[BookingOut])
 def mine(db: Db, now: Now, user: CurrentUser):
     return bookings.mine(db, user, now)
+
+
+@router.post("/bookings/{booking_id}/cancel", response_model=BookingOut)
+def cancel(booking_id: int, db: Db, now: Now, user: CurrentUser):
+    return bookings.cancel(db, user, booking_id, now)

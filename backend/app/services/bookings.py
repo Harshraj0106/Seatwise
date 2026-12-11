@@ -2,7 +2,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
-from app.errors import AppError, Conflict, NotFound
+from app.errors import AppError, Conflict, Forbidden, NotFound
 from app.models import Booking, BookingStatus, User
 from app.repos import bookings, events
 from app.schemas.booking import BookingOut
@@ -53,3 +53,28 @@ def book(db: Session, user: User, event_id: int, tickets: int, now: datetime) ->
 
 def mine(db: Session, user: User, now: datetime) -> list[BookingOut]:
     return [to_out(b, now) for b in bookings.for_user(db, user.id)]
+
+
+def cancel(db: Session, user: User, booking_id: int, now: datetime) -> BookingOut:
+    b = bookings.get(db, booking_id)
+    if b is None:
+        raise NotFound("Booking not found", "BOOKING_NOT_FOUND")
+    if b.user_id != user.id:
+        raise Forbidden("You can only cancel your own bookings", "NOT_BOOKING_OWNER")
+    if b.status == BookingStatus.cancelled:
+        raise _already_cancelled()
+    if b.event.starts_at <= now:
+        raise Conflict("This event has already started", "EVENT_STARTED")
+
+    # Status flip and seat return commit together or not at all.
+    tickets = bookings.mark_cancelled(db, b.id, now)
+    if tickets is None:
+        raise _already_cancelled()  # a parallel request cancelled it first
+    events.give_back_seats(db, b.event_id, tickets)
+    db.commit()
+    db.refresh(b)
+    return to_out(b, now)
+
+
+def _already_cancelled() -> Conflict:
+    return Conflict("This booking is already cancelled", "ALREADY_CANCELLED")

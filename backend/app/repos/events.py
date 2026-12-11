@@ -83,3 +83,13 @@ def add_seats(db: Session, event_id: int, seats: int, now: datetime) -> bool:
         .execution_options(synchronize_session="fetch")
     )
     return db.execute(stmt).rowcount == 1
+
+
+def give_back_seats(db: Session, event_id: int, tickets: int) -> None:
+    stmt = (
+        update(Event)
+        .where(Event.id == event_id)
+        .values(seats_available=Event.seats_available + tickets)
+        .execution_options(synchronize_session="fetch")
+    )
+    db.execute(stmt)
