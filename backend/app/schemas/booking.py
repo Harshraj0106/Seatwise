@@ -1,13 +1,19 @@
 from datetime import datetime
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 
 from app.models import BookingStatus, Category
 from app.schemas.common import Price, StrictIn
 
 
+# Strict: "2", 1.5 and true are not ticket counts. The cap matches the per-event seat cap
+# and keeps absurd values from overflowing the database integer.
+Count = Annotated[StrictInt, Field(ge=1, le=100_000)]
+
+
 class BookIn(StrictIn):
-    tickets: int
+    tickets: Count
 
 
 class EventSummary(BaseModel):
