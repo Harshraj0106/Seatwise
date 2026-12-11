@@ -2,6 +2,8 @@
 
 A full-stack event ticket booking system, built test-first for the Incubyte TDD kata.
 
+**Live demo: [seatwise-three.vercel.app](https://seatwise-three.vercel.app)**. Register an account to browse and book. The API runs at [seatwise-api-hazel.vercel.app](https://seatwise-api-hazel.vercel.app/api/health), with demo data in a Supabase PostgreSQL database.
+
 People browse upcoming concerts, conferences, matches and plays, filter them, book tickets and cancel bookings. Admins create, edit and delete events and add seats. The backend is a FastAPI service with a layered design and a test for every business rule. The frontend is a React single-page app designed around one idea: every event is a printed ticket.
 
 ![The events dashboard](docs/screenshots/02-events.png)
@@ -361,45 +363,36 @@ The few uncovered backend lines are the CLI's `if __name__ == "__main__"`, the r
 
 ## Deployment
 
-A free setup: **Neon** for PostgreSQL, **Render** for the API, **Vercel** for the frontend. Deploy in that order.
+The live demo runs entirely on free tiers:
 
-**1. Database on Neon**
+| Part | Where | Address |
+| --- | --- | --- |
+| Frontend | Vercel project `seatwise`, root directory `frontend` | https://seatwise-three.vercel.app |
+| API | Vercel project `seatwise-api`, root directory `backend`, functions in Mumbai (`bom1`) | https://seatwise-api-hazel.vercel.app |
+| Database | Supabase PostgreSQL in Mumbai (`ap-south-1`), private `seatwise` schema | reached through Supabase's connection pooler |
 
-1. Create a project at [neon.tech](https://neon.tech). Pick the Singapore region if most users are in India.
-2. Copy the connection string. It looks like `postgresql://user:pass@ep-…aws.neon.tech/neondb?sslmode=require` and can be used as it is.
+Both Vercel projects are linked to this repository, so every push to `main` redeploys them.
 
-**2. API on Render**
+**How the pieces connect.** The browser only ever talks to the frontend's own address. `frontend/vercel.json` forwards `/api/*` to the API project, the same way the Vite dev server does locally, so no CORS setup is needed. Vercel runs the FastAPI app as a serverless function. It finds the app through `backend/index.py`, which builds it with the same factory used everywhere else; `[tool.vercel]` in `backend/pyproject.toml` points at that file. Vercel installs the dependencies from `pyproject.toml`, and a test keeps that list identical to `requirements.txt`.
 
-1. On [render.com](https://render.com), create a **Web Service** from this GitHub repository.
-2. Use these settings:
-   - **Root Directory:** `backend`
-   - **Runtime:** Python (version 3.12, from `backend/.python-version`)
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `alembic upgrade head && uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT`
-   - **Health Check Path:** `/api/health`
-3. Add these environment variables:
-   - `DATABASE_URL`: the Neon connection string.
-   - `JWT_SECRET`: a fresh random value of at least 32 characters (see the command under [Run it locally](#1-backend)).
-   - `CORS_ORIGINS`: the Vercel address from step 3. Use any placeholder until you have it.
-4. Deploy. Migrations run on every start, so the tables are created automatically.
-5. Add the demo events and an admin from your own computer, pointing at Neon:
-   ```bash
-   cd backend
-   export DATABASE_URL='<neon connection string>' JWT_SECRET='<any 32+ characters>'
-   python -m app.cli seed
-   ADMIN_PASSWORD='<choose one>' python -m app.cli create-admin --email you@example.com --name "Your Name"
+**Why a private schema and its own login.** Supabase publishes the `public` schema through its auto-generated web API. The app's tables, including password hashes, live in a separate `seatwise` schema owned by a dedicated `seatwise` login role, so that web API can't reach them. The role's password was set as a SCRAM hash, so the plain password was never sent to the database.
+
+**Deploying your own copy**
+
+1. **Database.** Create a Supabase project, then run this in its SQL editor with a password of your choice:
+   ```sql
+   create role seatwise login password '<choose a password>';
+   grant seatwise to postgres;
+   create schema seatwise authorization seatwise;
+   alter role seatwise set search_path = seatwise;
    ```
-   This runs locally because Render's free plan has no shell.
+   Create the tables by running `alembic upgrade head` against it from your machine, or paste the output of `alembic upgrade head --sql` into the SQL editor after `set role seatwise;`. Then add demo data and an admin with `python -m app.cli seed` and `python -m app.cli create-admin`, with `DATABASE_URL` pointing at the database.
+2. **API.** Import this repository into Vercel with **Root Directory** `backend`. Vercel detects FastAPI. Add two environment variables:
+   - `DATABASE_URL`: the **session pooler** connection string from Supabase's **Connect** panel, with user `seatwise.<project-ref>` and your password. The pooler matters because Supabase's direct address is IPv6-only on the free plan, which Vercel can't reach. The `postgresql://` form works as it is.
+   - `JWT_SECRET`: a random value of at least 32 characters.
+3. **Frontend.** Import the repository again as a second project with **Root Directory** `frontend`. Vercel detects Vite. Change the API address in `frontend/vercel.json` to your API project's domain.
 
-Free Render services go to sleep after about 15 minutes without traffic, so the first request after that can take up to a minute.
-
-**3. Frontend on Vercel**
-
-1. On [vercel.com](https://vercel.com), import this repository.
-2. Set the **Root Directory** to `frontend`. Vercel detects Vite: the build command is `npm run build` and the output is `dist`.
-3. Add the environment variable `VITE_API_URL` set to your Render address, for example `https://seatwise-api.onrender.com`, with no trailing slash.
-4. Deploy. `frontend/vercel.json` sends every path to the app, so links like `/bookings` work on reload.
-5. Back on Render, set `CORS_ORIGINS` to your Vercel address, for example `https://seatwise.vercel.app`, and redeploy the API.
+The API also runs on any host that can start a Python process, for example Render, with the start command `alembic upgrade head && uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT`. In that setup, set `VITE_API_URL` on the frontend and `CORS_ORIGINS` on the API instead of using the rewrite.
 
 ## My AI usage
 
