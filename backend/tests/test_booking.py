@@ -40,3 +40,25 @@ def test_booking_is_stored_against_the_user(client, user, ev, engine):
 
 def test_booking_needs_a_token(client, ev):
     assert book(client, {}, ev["id"], 1).status_code == 401
+
+
+def booking_count(engine):
+    with engine.connect() as c:
+        return c.execute(text("select count(*) from bookings")).scalar_one()
+
+
+@pytest.mark.parametrize("tickets", [0, -1, 1.5, "2", True, None, 10**20])
+def test_invalid_ticket_counts_are_rejected_and_change_nothing(client, user, ev, engine, tickets):
+    res = book(client, user, ev["id"], tickets)
+
+    assert res.status_code == 422
+    assert [e["field"] for e in res.json()["errors"]] == ["tickets"]
+    assert seats_left(client, user, ev["id"]) == 10
+    assert booking_count(engine) == 0
+
+
+def test_missing_ticket_count_is_rejected(client, user, ev):
+    res = client.post(f"/api/events/{ev['id']}/book", json={}, headers=user)
+
+    assert res.status_code == 422
+    assert seats_left(client, user, ev["id"]) == 10
