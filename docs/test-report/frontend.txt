@@ -1,0 +1,95 @@
+# Frontend test report
+# Generated 2026-12-11T06:14Z with: npx vitest run --coverage --reporter=verbose
+
+
+ RUN  v5.1.2 /home/claude/event-booking/frontend
+      Coverage enabled with v8
+
+ ✓ src/pages/AdminPage.test.tsx > admin area > lists events with their actions 196ms
+ ✓ src/pages/AdminPage.test.tsx > admin area > creates an event, validating fields first 420ms
+ ✓ src/pages/AdminPage.test.tsx > admin area > shows a taken code on the code field 240ms
+ ✓ src/pages/AdminPage.test.tsx > admin area > edits an event without touching seats 100ms
+ ✓ src/pages/AdminPage.test.tsx > admin area > warns that deleting cancels bookings, then deletes 70ms
+ ✓ src/pages/AdminPage.test.tsx > admin area > adds seats with a positive whole number 119ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > shows upcoming events as tickets, soonest first as 'Next up' 150ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > disables Book with a visible reason when sold out or already started 62ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > books a chosen number of tickets from the quantity picker 169ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > shows the server's reason when a booking is refused 74ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > closes the booking dialog with Escape 51ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > searches with the chosen filters 117ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > catches an inverted price range before searching 70ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > offers to clear filters when a search finds nothing 121ms
+ ✓ src/pages/EventsPage.test.tsx > events dashboard > explains and offers a retry when events can't be loaded 62ms
+ ✓ src/pages/LoginPage.test.tsx > login > shows inline errors and sends nothing when fields are empty or malformed 147ms
+stderr | src/pages/LoginPage.test.tsx > login > shows the server's message when the credentials are wrong
+[MSW] Error: intercepted a request without a matching request handler:
+
+  • GET /api/events
+
+If you still wish to intercept this unhandled request, please create a request handler for it.
+Read more: https://mswjs.io/docs/http/intercepting-requests
+
+ ✓ src/pages/LoginPage.test.tsx > login > logs in and lands on the events page 175ms
+ ✓ src/pages/LoginPage.test.tsx > login > shows the server's message when the credentials are wrong 116ms
+ ✓ src/pages/LoginPage.test.tsx > login > sends you back to the page you asked for after logging in 109ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > shows Cancel only on bookings that can still be cancelled 146ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > shows tickets and the price paid 21ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > asks before cancelling, then cancels 101ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > keeps the booking when you back out of the confirmation 45ms
+ ✓ src/pages/MyBookingsPage.test.tsx > my bookings > points to the events page when there are no bookings 20ms
+ ✓ src/routes.test.tsx > route guards > sends anonymous visitors to log in 80ms
+ ✓ src/routes.test.tsx > route guards > hides admin pages and the Admin link from regular users 13ms
+ ✓ src/routes.test.tsx > route guards > shows the Admin link to admins 49ms
+ ✓ src/routes.test.tsx > route guards > logs out and explains why when the token stops working 29ms
+ ✓ src/routes.test.tsx > route guards > logs out from the header 54ms
+ ✓ src/api/client.test.ts > api client > returns parsed JSON and sends the token as a bearer header 38ms
+ ✓ src/api/client.test.ts > api client > sends JSON bodies and drops empty query params 8ms
+ ✓ src/api/client.test.ts > api client > turns the API error shape into an ApiError 9ms
+ ✓ src/api/client.test.ts > api client > resolves to undefined for 204 No Content 3ms
+ ✓ src/api/client.test.ts > api client > reports an expired session when a logged-in request gets 401 10ms
+ ✓ src/api/client.test.ts > api client > does not treat a failed login (no token yet) as an expired session 8ms
+ ✓ src/api/client.test.ts > api client > gives a clear error when the server can't be reached 7ms
+
+ Test Files  6 passed (6)
+      Tests  36 passed (36)
+   Start at  11:44:13
+   Duration  7.53s (tests 49%, environment 30%, setup 10%, import 7%, worker 2%, transform 1%)
+
+Environment  jsdom was created 6 times · 2.02s total, 30% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   86.84 |    78.94 |   86.74 |   90.05 |                   
+ src               |     100 |       90 |     100 |     100 |                   
+  Providers.tsx    |     100 |       90 |     100 |     100 | 23                
+ src/api           |   98.46 |    94.59 |   93.33 |     100 |                   
+  client.ts        |   96.96 |    93.75 |      75 |     100 | 67-68             
+ src/auth          |   95.34 |    91.66 |     100 |   97.56 |                   
+  AuthProvider.tsx |      96 |    83.33 |     100 |     100 | 19                
+  storage.ts       |   88.88 |      100 |     100 |   88.88 | 12                
+ src/components    |   82.56 |    77.69 |   79.16 |   87.64 |                   
+  BookDialog.tsx   |   82.35 |    69.56 |   72.72 |   85.71 | 46-56             
+  Dialog.tsx       |   71.42 |    27.77 |     100 |   78.26 | 25-29             
+  Field.tsx        |     100 |    88.23 |     100 |     100 | 57-58             
+  FilterPanel.tsx  |   83.33 |    76.31 |   78.57 |   81.81 | 60-62,71          
+  Toast.tsx        |   78.57 |      100 |   55.55 |     100 |                   
+ src/lib           |     100 |    93.75 |     100 |     100 |                   
+  format.ts        |     100 |    91.66 |     100 |     100 | 10                
+ src/pages         |   80.58 |    73.49 |   84.12 |   84.13 |                   
+  AdminPage.tsx    |   94.11 |    69.23 |     100 |   96.77 | 110               
+  ...tFormPage.tsx |   94.11 |    85.24 |   92.85 |   97.56 | 55                
+  LoginPage.tsx    |     100 |    91.66 |     100 |     100 | 54                
+  ...kingsPage.tsx |   95.23 |    80.76 |    90.9 |      95 | 31                
+  RegisterPage.tsx |       0 |        0 |       0 |       0 | 16-63             
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 86.84% ( 363/418 )
+Branches     : 78.94% ( 300/380 )
+Functions    : 86.74% ( 144/166 )
+Lines        : 90.05% ( 317/352 )
+================================================================================
