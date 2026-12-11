@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.errors import Conflict, Invalid
+from app.errors import Conflict, Invalid, NotFound
 from app.models import Event
 from app.repos import events
 from app.schemas.event import EventIn
@@ -30,3 +30,14 @@ def create(db: Session, data: EventIn, now: datetime) -> Event:
     with _unique_code(db, data.code):
         event = events.add(db, Event(**data.model_dump()))
     return event
+
+
+def get(db: Session, event_id: int) -> Event:
+    event = events.get(db, event_id)
+    if event is None:
+        raise NotFound("Event not found", "EVENT_NOT_FOUND")
+    return event
+
+
+def upcoming(db: Session, now: datetime) -> list[Event]:
+    return events.upcoming(db, now)
