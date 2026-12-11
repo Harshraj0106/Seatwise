@@ -46,3 +46,73 @@
     }
   }
 }
+
+/*
+ * The tear line between a ticket's body and its stub: a dashed rule with a half-circle notch
+ * "punched" at each end. Horizontal on phones; add .at-sm / .at-md to turn it vertical from
+ * that breakpoint (match the card's flex-direction switch). The notch takes the page colour,
+ * and the card's overflow-hidden clips it to a half circle.
+ */
+@layer components {
+  .perf {
+    position: relative;
+    flex: none;
+    align-self: stretch;
+    border-top: 2px dashed var(--perf-color, var(--color-line));
+    margin-inline: 14px;
+  }
+  .perf::before,
+  .perf::after {
+    content: "";
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 9999px;
+    background: var(--color-haze);
+    top: -13px;
+  }
+  .perf::before {
+    left: -26px;
+  }
+  .perf::after {
+    right: -26px;
+  }
+
+  @media (min-width: 40rem) {
+    .perf.at-sm {
+      border-top: 0;
+      border-left: 2px dashed var(--perf-color, var(--color-line));
+      margin-inline: 0;
+      margin-block: 14px;
+    }
+    .perf.at-sm::before {
+      left: -13px;
+      top: -26px;
+    }
+    .perf.at-sm::after {
+      left: -13px;
+      right: auto;
+      top: auto;
+      bottom: -26px;
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .perf.at-md {
+      border-top: 0;
+      border-left: 2px dashed var(--perf-color, var(--color-line));
+      margin-inline: 0;
+      margin-block: 14px;
+    }
+    .perf.at-md::before {
+      left: -13px;
+      top: -26px;
+    }
+    .perf.at-md::after {
+      left: -13px;
+      right: auto;
+      top: auto;
+      bottom: -26px;
+    }
+  }
+}
