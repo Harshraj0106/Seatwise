@@ -53,7 +53,10 @@ describe("api client", () => {
       ),
     );
 
-    const err = await api("/api/events", { method: "POST", body: {} }).catch((e) => e);
+    const err: ApiError = await api("/api/events", { method: "POST", body: {} }).then(
+      () => { throw new Error("expected a failure"); },
+      (e) => e,
+    );
 
     expect(err).toBeInstanceOf(ApiError);
     expect(err).toMatchObject({ status: 422, code: "VALIDATION_ERROR", message: "Validation failed" });
