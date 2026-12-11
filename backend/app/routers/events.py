@@ -1,7 +1,9 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 
 from app.deps import AdminUser, CurrentUser, Db, Now
-from app.schemas.event import EventIn, EventOut, EventUpdate
+from app.schemas.event import EventIn, EventOut, EventUpdate, SearchQuery
 from app.services import events
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -15,6 +17,12 @@ def create(body: EventIn, db: Db, now: Now, _: AdminUser):
 @router.get("", response_model=list[EventOut])
 def upcoming(db: Db, now: Now, _: CurrentUser):
     return events.upcoming(db, now)
+
+
+# Declared before /{event_id}, otherwise "search" would be parsed as an event id.
+@router.get("/search", response_model=list[EventOut])
+def search(f: Annotated[SearchQuery, Query()], db: Db, now: Now, _: CurrentUser):
+    return events.search(db, f, now)
 
 
 @router.get("/{event_id}", response_model=EventOut)

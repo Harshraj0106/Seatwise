@@ -45,3 +45,17 @@ class EventOut(BaseModel):
     starts_at: datetime
     price: Price
     seats_available: int
+
+
+# Blank strings from an empty search box count as "no filter".
+Term = Annotated[str | None, StringConstraints(strip_whitespace=True, max_length=200), AfterValidator(lambda s: s or None)]
+
+
+class SearchQuery(BaseModel):
+    q: Term = None
+    venue: Term = None
+    category: Category | None = None
+    date_from: UtcTime | None = None
+    date_to: UtcTime | None = None
+    min_price: Amount | None = None
+    max_price: Amount | None = None

@@ -4,6 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import Event
+from app.schemas.event import SearchQuery
 
 
 def add(db: Session, event: Event) -> Event:
@@ -20,6 +21,30 @@ def get(db: Session, event_id: int) -> Event | None:
     return db.scalar(live.where(Event.id == event_id))
 
 
+def _contains(text: str) -> str:
+    # Escape LIKE wildcards so searching "100%" means the literal text, not "100 then anything".
+    text = text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+    return f"%{text}%"
+
+
+def search(db: Session, now: datetime, f: SearchQuery) -> list[Event]:
+    query = live.where(Event.starts_at > now)
+    if f.q:
+        query = query.where(Event.name.ilike(_contains(f.q), escape="\\"))
+    if f.venue:
+        query = query.where(Event.venue.ilike(_contains(f.venue), escape="\\"))
+    if f.category:
+        query = query.where(Event.category == f.category)
+    if f.date_from:
+        query = query.where(Event.starts_at >= f.date_from)
+    if f.date_to:
+        query = query.where(Event.starts_at <= f.date_to)
+    if f.min_price is not None:
+        query = query.where(Event.price >= f.min_price)
+    if f.max_price is not None:
+        query = query.where(Event.price <= f.max_price)
+    return list(db.scalars(query.order_by(Event.starts_at, Event.id)))
+
+
 def upcoming(db: Session, now: datetime) -> list[Event]:
-    query = live.where(Event.starts_at > now).order_by(Event.starts_at, Event.id)
-    return list(db.scalars(query))
+    return search(db, now, SearchQuery())

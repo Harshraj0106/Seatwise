@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.errors import Conflict, Invalid, NotFound
 from app.models import Event
 from app.repos import events
-from app.schemas.event import EventIn, EventUpdate
+from app.schemas.event import EventIn, EventUpdate, SearchQuery
 
 
 @contextmanager
@@ -58,3 +58,11 @@ def get(db: Session, event_id: int) -> Event:
 
 def upcoming(db: Session, now: datetime) -> list[Event]:
     return events.upcoming(db, now)
+
+
+def search(db: Session, f: SearchQuery, now: datetime) -> list[Event]:
+    if f.min_price is not None and f.max_price is not None and f.min_price > f.max_price:
+        raise Invalid("max_price", "max_price must not be below min_price")
+    if f.date_from and f.date_to and f.date_from > f.date_to:
+        raise Invalid("date_to", "date_to must not be before date_from")
+    return events.search(db, now, f)
