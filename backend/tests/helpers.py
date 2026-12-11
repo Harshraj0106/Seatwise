@@ -1,3 +1,5 @@
+from sqlalchemy import text
+
 ASHA = {"email": "asha@example.com", "name": "Asha Rao", "password": "s3cret-pass"}
 
 
@@ -11,3 +13,8 @@ def login(client, email=ASHA["email"], password=ASHA["password"]):
 
 def bearer(token):
     return {"Authorization": f"Bearer {token}"}
+
+
+def set_role(engine, email, role):
+    with engine.begin() as c:
+        c.execute(text("update users set role = :r where email = :e"), {"r": role, "e": email})
