@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 
 import type { User } from "../api/types";
-import { Providers } from "../Providers";
+import { makeClient, Providers } from "../Providers";
 import { routes } from "../routes";
 import { saveSession } from "../auth/storage";
 import { sessionFor } from "./fixtures";
@@ -13,7 +13,7 @@ export function renderApp(path: string, { as }: { as?: User } = {}) {
   if (as) saveSession(sessionFor(as));
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   const view = render(
-    <Providers>
+    <Providers client={makeClient({ retryDelay: 0 })}>
       <RouterProvider router={router} />
     </Providers>,
   );

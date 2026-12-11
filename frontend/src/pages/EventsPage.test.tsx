@@ -165,7 +165,7 @@ describe("events dashboard", () => {
     );
     const { user } = renderApp("/", { as: asha });
 
-    expect(await screen.findByText("Couldn't load events.", {}, { timeout: 4000 })).toBeInTheDocument();
+    expect(await screen.findByText("Couldn't load events.")).toBeInTheDocument();
     fail = false;
     await user.click(screen.getByRole("button", { name: "Try again" }));
 
