@@ -2,6 +2,7 @@ from datetime import UTC
 from decimal import Decimal
 
 from sqlalchemy import DateTime, Integer, create_engine, event
+from sqlalchemy.orm import DeclarativeBase
 from sqlalchemy.types import TypeDecorator
 
 CENT = Decimal("0.01")
@@ -67,3 +68,7 @@ class UTCDateTime(TypeDecorator):
         if value is None:
             return None
         return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
+
+
+class Base(DeclarativeBase):
+    pass
