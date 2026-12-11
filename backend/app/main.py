@@ -5,7 +5,7 @@ from sqlalchemy.orm import sessionmaker
 from app.config import Settings
 from app.db import make_engine
 from app.errors import register_handlers
-from app.routers import auth
+from app.routers import auth, events
 
 
 def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
@@ -28,6 +28,7 @@ def create_app(settings: Settings | None = None, engine=None) -> FastAPI:
     )
     register_handlers(app)
     app.include_router(auth.router)
+    app.include_router(events.router)
 
     @app.get("/api/health")
     def health():
