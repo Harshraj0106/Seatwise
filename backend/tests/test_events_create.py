@@ -55,3 +55,51 @@ def test_database_itself_rejects_duplicate_codes(app, engine):
         db.add_all([_event("DUP-1"), _event("DUP-1")])
         with pytest.raises(IntegrityError):
             db.commit()
+
+
+def test_start_time_with_an_offset_is_stored_in_utc(client, admin):
+    res = client.post("/api/events", json=event_json(starts_at="2030-06-11T20:00:00+05:30"), headers=admin)
+
+    assert res.json()["starts_at"] == "2030-06-11T14:30:00Z"
+
+
+def test_code_is_trimmed_and_uppercased(client, admin):
+    res = client.post("/api/events", json=event_json(code="  nh7-pune-30 "), headers=admin)
+
+    assert res.json()["code"] == "NH7-PUNE-30"
+
+
+@pytest.mark.parametrize(
+    "overrides, field",
+    [
+        ({"starts_at": "2030-06-11T14:30:00"}, "starts_at"),  # no timezone
+        ({"starts_at": "2030-05-31T10:00:00Z"}, "starts_at"),  # a day before the fake "now"
+        ({"category": "opera"}, "category"),
+        ({"price": -1}, "price"),
+        ({"price": "10.999"}, "price"),
+        ({"price": True}, "price"),
+        ({"seats_available": -1}, "seats_available"),
+        ({"seats_available": 1.5}, "seats_available"),
+        ({"seats_available": "10"}, "seats_available"),
+        ({"seats_available": True}, "seats_available"),
+        ({"name": "   "}, "name"),
+        ({"venue": ""}, "venue"),
+        ({"code": "AB"}, "code"),
+        ({"code": "NH7 PUNE"}, "code"),
+        ({"code": "X" * 21}, "code"),
+        ({"code": None}, "code"),
+    ],
+)
+def test_invalid_event_input_is_rejected(client, admin, overrides, field):
+    res = client.post("/api/events", json=event_json(**overrides), headers=admin)
+
+    assert res.status_code == 422
+    assert res.json()["code"] == "VALIDATION_ERROR"
+    assert [e["field"] for e in res.json()["errors"]] == [field]
+
+
+def test_free_events_and_zero_seats_are_allowed(client, admin):
+    res = client.post("/api/events", json=event_json(price=0, seats_available=0), headers=admin)
+
+    assert res.status_code == 201
+    assert res.json()["price"] == "0.00"
