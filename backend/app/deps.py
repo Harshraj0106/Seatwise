@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -46,3 +47,10 @@ def admin_user(user: CurrentUser) -> User:
 
 
 AdminUser = Annotated[User, Depends(admin_user)]
+
+
+def get_now(request: Request) -> datetime:
+    return request.app.state.clock()
+
+
+Now = Annotated[datetime, Depends(get_now)]

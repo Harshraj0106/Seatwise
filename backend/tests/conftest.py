@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from fastapi.testclient import TestClient
 
@@ -7,6 +9,20 @@ from app.main import create_app
 from tests.helpers import bearer, register, set_role
 
 SECRET = "test-secret-that-is-at-least-32-bytes-long"
+NOW = datetime(2030, 6, 1, 10, 0, tzinfo=UTC)
+
+
+class FakeClock:
+    """Frozen time that tests can move forward, e.g. to make an event 'already started'."""
+
+    def __init__(self, now=NOW):
+        self.now = now
+
+    def __call__(self):
+        return self.now
+
+    def advance(self, **delta):
+        self.now += timedelta(**delta)
 
 
 @pytest.fixture(autouse=True)
@@ -36,9 +52,14 @@ def engine(settings):
 
 
 @pytest.fixture
-def app(settings, engine):
+def clock():
+    return FakeClock()
+
+
+@pytest.fixture
+def app(settings, engine, clock):
     Base.metadata.create_all(engine)
-    return create_app(settings, engine)
+    return create_app(settings, engine, clock)
 
 
 @pytest.fixture
