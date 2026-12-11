@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+/* Seatwise tokens. Aubergine ink on a lavender haze; each category owns one colour. */
+@theme {
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #241430;
+  --color-ink-soft: #6b6078;
+  --color-haze: #f1eff6;
+  --color-line: #dad5e3;
+  --color-paper: #ffffff;
+  --color-danger: #a4262c;
+  --color-ok: #24713a;
+
+  --color-concert: #e8a317;
+  --color-conference: #0e7c86;
+  --color-sports: #2f8f46;
+  --color-theatre: #c2362b;
+}
+
+@layer base {
+  html {
+    background: var(--color-haze);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Prices and seat counts line up in columns. */
+  .nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-concert);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
