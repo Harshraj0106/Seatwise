@@ -1,7 +1,7 @@
 import pytest
 from sqlalchemy import text
 
-from tests.helpers import create_event, event_json, update_json
+from tests.helpers import book, create_event, event_json, update_json
 
 
 @pytest.fixture
@@ -52,3 +52,20 @@ def test_only_admins_can_delete(client, user, ev):
 
 def test_deleting_an_unknown_event_is_404(client, admin):
     assert delete(client, admin, 999).status_code == 404
+
+
+def test_deleting_an_event_cancels_its_confirmed_bookings(client, admin, user, ev, clock):
+    kept = book(client, user, ev["id"], 2).json()
+    earlier = book(client, user, ev["id"], 1).json()
+    client.post(f"/api/bookings/{earlier['id']}/cancel", headers=user)
+    clock.advance(hours=3)
+
+    delete(client, admin, ev["id"])
+
+    by_id = {b["id"]: b for b in client.get("/api/bookings/me", headers=user).json()}
+    assert by_id[kept["id"]]["status"] == "cancelled"
+    assert by_id[kept["id"]]["cancelled_at"] == "2030-06-01T13:00:00Z"
+    assert by_id[kept["id"]]["can_cancel"] is False
+    assert by_id[kept["id"]]["event"]["name"] == ev["name"]  # history keeps the event details
+    # A booking the user had already cancelled keeps its original cancellation time.
+    assert by_id[earlier["id"]]["cancelled_at"] == "2030-06-01T10:00:00Z"
