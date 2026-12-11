@@ -36,3 +36,9 @@ class AuthOut(BaseModel):
     token_type: str = "bearer"
     expires_in: int
     user: UserOut
+
+
+class LoginIn(StrictIn):
+    # Plain str, not EmailStr: a malformed email is just a failed login, not a 422 hint.
+    email: str
+    password: str

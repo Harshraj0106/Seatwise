@@ -4,11 +4,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.errors import Conflict
+from app.errors import Conflict, Unauthorized
 from app.models import Role, User
 from app.repos import users
-from app.schemas.auth import AuthOut, RegisterIn, UserOut
-from app.security import hash_password, make_token
+from app.schemas.auth import AuthOut, LoginIn, RegisterIn, UserOut
+from app.security import check_password, dummy_hash, hash_password, make_token
 
 
 def register(db: Session, data: RegisterIn, settings: Settings) -> User:
@@ -25,6 +25,14 @@ def register(db: Session, data: RegisterIn, settings: Settings) -> User:
     except IntegrityError:
         db.rollback()
         raise Conflict("An account with this email already exists", "EMAIL_TAKEN") from None
+    return user
+
+
+def login(db: Session, data: LoginIn, settings: Settings) -> User:
+    user = users.by_email(db, data.email.lower())
+    hashed = user.password_hash if user else dummy_hash(settings.bcrypt_rounds)
+    if not check_password(data.password, hashed) or user is None:
+        raise Unauthorized("Invalid email or password", "INVALID_CREDENTIALS")
     return user
 
 

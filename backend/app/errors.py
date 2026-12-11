@@ -20,6 +20,10 @@ class AppError(Exception):
         self.headers = headers
 
 
+class Unauthorized(AppError):
+    status = 401
+
+
 class Conflict(AppError):
     status = 409
 
