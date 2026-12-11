@@ -8,6 +8,11 @@ class Settings(BaseSettings):
     # Comma-separated so it fits in a single env var on hosting dashboards.
     cors_origins: str = "http://localhost:5173"
 
+    # No default on purpose: the app must refuse to start without a real secret.
+    jwt_secret: str
+    jwt_ttl_minutes: int = 60
+    bcrypt_rounds: int = 12
+
     @property
     def origins(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

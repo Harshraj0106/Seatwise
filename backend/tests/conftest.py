@@ -6,7 +6,7 @@ from app.db import Base, make_engine
 from app.main import create_app
 
 
-SECRET = "test-secret"
+SECRET = "test-secret-that-is-at-least-32-bytes-long"
 
 
 @pytest.fixture(autouse=True)
