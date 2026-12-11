@@ -3,6 +3,7 @@ import { Link, type RouteObject } from "react-router";
 import { RequireAdmin, RequireAuth } from "./auth/guards";
 import { AppShell } from "./components/AppShell";
 import { AdminPage } from "./pages/AdminPage";
+import { EventFormPage } from "./pages/EventFormPage";
 import { EventsPage } from "./pages/EventsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyBookingsPage } from "./pages/MyBookingsPage";
@@ -20,14 +21,9 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <EventsPage /> },
       { path: "bookings", element: <MyBookingsPage /> },
-      {
-        path: "admin",
-        element: (
-          <RequireAdmin>
-            <AdminPage />
-          </RequireAdmin>
-        ),
-      },
+      { path: "admin", element: <RequireAdmin><AdminPage /></RequireAdmin> },
+      { path: "admin/events/new", element: <RequireAdmin><EventFormPage /></RequireAdmin> },
+      { path: "admin/events/:id/edit", element: <RequireAdmin><EventFormPage /></RequireAdmin> },
     ],
   },
   {

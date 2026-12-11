@@ -25,9 +25,9 @@ describe("admin area", () => {
     const r = await row("Hamlet");
     expect(within(r).getByText("HAMLET-MUM")).toBeInTheDocument();
     expect(within(r).getByText("40")).toBeInTheDocument();
-    for (const name of ["Edit", "Add seats", "Delete"]) {
-      expect(within(r).getByRole("button", { name: new RegExp(name) }) ?? within(r).getByRole("link")).toBeTruthy();
-    }
+    expect(within(r).getByRole("link", { name: "Edit Hamlet" })).toHaveAttribute("href", `/admin/events/${hamlet.id}/edit`);
+    expect(within(r).getByRole("button", { name: "Add seats to Hamlet" })).toBeInTheDocument();
+    expect(within(r).getByRole("button", { name: "Delete Hamlet" })).toBeInTheDocument();
   });
 
   it("creates an event, validating fields first", async () => {
