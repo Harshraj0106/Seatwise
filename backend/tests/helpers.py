@@ -7,3 +7,7 @@ def register(client, **overrides):
 
 def login(client, email=ASHA["email"], password=ASHA["password"]):
     return client.post("/api/auth/login", json={"email": email, "password": password})
+
+
+def bearer(token):
+    return {"Authorization": f"Bearer {token}"}
