@@ -6,15 +6,25 @@ from app.db import Base, make_engine
 from app.main import create_app
 
 
+SECRET = "test-secret"
+
+
 @pytest.fixture(autouse=True)
 def _env(monkeypatch, tmp_path):
     # Anything that builds Settings() from the environment stays inside this test's folder.
     monkeypatch.setenv("DATABASE_URL", f"sqlite:///{tmp_path / 'test.db'}")
+    monkeypatch.setenv("JWT_SECRET", SECRET)
+    monkeypatch.setenv("BCRYPT_ROUNDS", "4")
 
 
 @pytest.fixture
 def settings(tmp_path):
-    return Settings(database_url=f"sqlite:///{tmp_path / 'test.db'}")
+    # Cost 4 keeps hashing fast in tests; production uses the default of 12.
+    return Settings(
+        database_url=f"sqlite:///{tmp_path / 'test.db'}",
+        jwt_secret=SECRET,
+        bcrypt_rounds=4,
+    )
 
 
 @pytest.fixture
