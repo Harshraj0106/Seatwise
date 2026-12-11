@@ -44,6 +44,11 @@ def update(db: Session, event_id: int, data: EventUpdate, now: datetime) -> Even
     return event
 
 
+def delete(db: Session, event_id: int, now: datetime) -> None:
+    get(db, event_id).deleted_at = now
+    db.commit()
+
+
 def get(db: Session, event_id: int) -> Event:
     event = events.get(db, event_id)
     if event is None:

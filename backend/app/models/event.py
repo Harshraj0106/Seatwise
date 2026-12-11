@@ -39,5 +39,7 @@ class Event(Base):
     # Stored as integer paise (see Money); the column name says so for anyone reading raw SQL.
     price: Mapped[Decimal] = mapped_column("price_minor", Money)
     seats_available: Mapped[int]
+    # Soft delete: the row stays so bookings keep their event, and its code stays reserved.
+    deleted_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=_now, onupdate=_now)

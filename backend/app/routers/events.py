@@ -25,3 +25,8 @@ def get(event_id: int, db: Db, _: CurrentUser):
 @router.put("/{event_id}", response_model=EventOut)
 def update(event_id: int, body: EventUpdate, db: Db, now: Now, _: AdminUser):
     return events.update(db, event_id, body, now)
+
+
+@router.delete("/{event_id}", status_code=204)
+def delete(event_id: int, db: Db, now: Now, _: AdminUser):
+    events.delete(db, event_id, now)
